@@ -15,7 +15,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Scanner;
 
-public class main {
+class Main {
     //registro do funcionario
     //registra o local que ele pertence puxando o ID unico do funcionario
 
@@ -112,6 +112,11 @@ public class main {
     private static void cadastrarFuncionario() {
         Funcionario funcionario = new Funcionario();
         funcionario.setId_unico(Arquivos.lerId("funcionarios") + 1); // puxa automatico
+        // se vazio a lista de funcionario ele pede para registrar um local antes de registrar o funcionario
+        if (DAOFuncionario.readFuncionarios().isEmpty()) {
+            System.out.println("Nenhum local cadastrado. Cadastre um local antes de cadastrar um funcionário.");
+            return;
+        }
         preencheFuncionario(funcionario);
         if (DAOFuncionario.createFuncionario(funcionario)) {
             Arquivos.incrementaId("funcionarios");
@@ -183,10 +188,14 @@ public class main {
 
     private static Local escolheLocal() {
         while (true) {
-            int id = lerInt("ID do local (0 para nenhum): ");
+            int id = lerInt("ID do local (0 para nenhum -1 para Lista os locais): ");
             if (id == 0) {
                 return null;
             }
+            // mostra a lista d locais para o usuario escolher o local
+            if (id == -1) 
+                imprimeLista(DAOLocal.readLocais());
+            
             Local local = DAOLocal.readLocal(id);
             if (local != null) {
                 return local;
@@ -284,14 +293,17 @@ public class main {
 
     private static Funcionario escolheGerente() {
         while (true) {
-            int id = lerInt("ID do funcionário gerente (0 para nenhum): ");
-            if (id == 0) {
+            int id = lerInt("ID do funcionário gerente (0 para nenhum e -1 para lsita os funcionarios): ");
+            if (id == 0) 
                 return null;
-            }
+            
+            if(id == -1)
+                imprimeLista(DAOFuncionario.readFuncionarios());
+                // imprime a lista de funcionarios para facilitar o usuario escolher o gerente
             Funcionario gerente = DAOFuncionario.readFuncionario(id);
-            if (gerente != null) {
+            if (gerente != null) 
                 return gerente;
-            }
+            
             System.out.println("Funcionário não encontrado!");
         }
     }
