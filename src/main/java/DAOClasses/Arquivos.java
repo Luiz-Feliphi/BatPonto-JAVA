@@ -1,18 +1,13 @@
 package DAOClasses;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 import java.util.Scanner;
 
-// Parte "mecanica" dos DAOs: controle de ids e leitura/gravacao de objetos em arquivo.
+// Parte "mecanica" dos DAOs: controle de ids e tratamento de textos para busca.
 // Os DAOs (DAOFuncionario, DAOLocal...) usam esta classe para nao repetir codigo.
 public class Arquivos {
 
@@ -55,34 +50,46 @@ public class Arquivos {
         return -1;
     }
 
-    // ---------------------------------------------------------- objetos
+    // ---------------------------------------------------- textos / buscas
 
-    public static boolean gravarObjeto(String caminho, Serializable objeto) {
-        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(caminho))) {
-            out.writeObject(objeto);
-        } catch (IOException e) {
-            System.out.println("Falha ao gravar o arquivo " + caminho);
-            e.printStackTrace();
-            return false;
+    // tira o que quebraria o formato do TXT (o separador ; e quebras de linha)
+    public static String limpa(String texto) {
+        if (texto == null) {
+            return "";
         }
-        return true;
+        return texto.replace(";", ",").replace("\r", " ").replace("\n", " ").trim();
     }
 
-    // le um objeto do arquivo. Retorna null se o arquivo nao existir ou der erro
-    public static <T> T lerObjeto(String caminho, Class<T> tipo) {
-        File arquivo = new File(caminho);
-        if (!arquivo.isFile()) {
-            return null;
+    // minusculo e sem acento, para a busca por nome ignorar "José" x "jose"
+    public static String normaliza(String texto) {
+        if (texto == null) {
+            return "";
         }
-        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(arquivo))) {
-            return tipo.cast(in.readObject());
-        } catch (ClassNotFoundException e) {
-            System.out.println("Classe nao encontrada!");
-            e.printStackTrace();
-        } catch (IOException e) {
-            System.out.println("Falha ao acessar o arquivo " + caminho);
-            e.printStackTrace();
+        String comAcento = "áàâãäéèêëíìîïóòôõöúùûüç";
+        String semAcento = "aaaaaeeeeiiiiooooouuuuc";
+        StringBuilder resultado = new StringBuilder();
+        for (char c : texto.toLowerCase().toCharArray()) {
+            int posicao = comAcento.indexOf(c);
+            if (posicao >= 0) {
+                resultado.append(semAcento.charAt(posicao));
+            } else {
+                resultado.append(c);
+            }
         }
-        return null;
+        return resultado.toString().trim();
+    }
+
+    // deixa so os numeros, para a busca por CPF aceitar com ou sem pontos e traco
+    public static String somenteDigitos(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        StringBuilder digitos = new StringBuilder();
+        for (char c : texto.toCharArray()) {
+            if (Character.isDigit(c)) {
+                digitos.append(c);
+            }
+        }
+        return digitos.toString();
     }
 }

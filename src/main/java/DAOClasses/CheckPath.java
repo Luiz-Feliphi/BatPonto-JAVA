@@ -11,10 +11,9 @@ public class CheckPath {
     //     ids/            -> idfuncionarios.txt, idlocais.txt, idhistorico.txt (ultimo id usado)
     //     dblHistorico.txt -> uma linha por batimento de ponto
     public static final String root = "src/main/java/TxtDB/";
-    public static final String rootFuncionarios = root + "funcionarios/";
-    public static final String rootLocais = root + "locais/";
     public static final String rootIds = root + "ids/";
-    public static final String extensao = ".dat";
+    public static final String rootFuncionarios = root + "dblFuncionarios.txt";
+    public static final String rootLocais = root + "dblLocais.txt";
     private static final String rootHistorico = root + "dblHistorico.txt";
 
     public static String getPath(){ // Aqui é um constructo a chave de ignição aqui realmente precisamos declarar o nome dele como o nome da classe
@@ -25,17 +24,17 @@ public class CheckPath {
     // cria as pastas e arquivos que ainda nao existem, sem apagar nada
     public static void inicializer(){
         try {
-            String[] pastas = {rootFuncionarios, rootLocais, rootIds};
-            for (String pasta : pastas) {
-                File dir = new File(pasta);
-                if (!dir.exists()) {
-                    dir.mkdirs();
-                    System.out.println("PASTA " + pasta + " CRIADA");
-                }
+            File dirIds = new File(rootIds);
+            if (!dirIds.exists()) {
+                dirIds.mkdirs(); // cria tambem a pasta TxtDB
+                System.out.println("PASTA " + rootIds + " CRIADA");
             }
-            File historico = new File(rootHistorico);
-            if (!historico.exists()) {
-                historico.createNewFile();
+            String[] arquivos = {rootFuncionarios, rootLocais, rootHistorico};
+            for (String caminho : arquivos) {
+                File arquivo = new File(caminho);
+                if (!arquivo.exists()) {
+                    arquivo.createNewFile();
+                }
             }
         } catch (IOException e) {
             System.err.println("Erro ao criar a pasta ou o arquivo: " + e.getMessage());

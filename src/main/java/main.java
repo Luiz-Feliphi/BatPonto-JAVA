@@ -122,12 +122,27 @@ public class main {
     }
 
     private static void buscarFuncionario() {
-        int id = lerInt("ID do funcionário: ");
-        Funcionario funcionario = DAOFuncionario.readFuncionario(id);
-        if (funcionario == null) {
-            System.out.println("Funcionário não encontrado!");
-        } else {
-            System.out.println(funcionario);
+        System.out.println("Buscar por:\n1 - ID\n2 - Nome\n3 - CPF");
+        int tipo = lerInt("Opção: ");
+        switch (tipo) {
+            case 1: {
+                int id = lerInt("ID do funcionário: ");
+                Funcionario funcionario = DAOFuncionario.readFuncionario(id);
+                if (funcionario == null) {
+                    System.out.println("Funcionário não encontrado!");
+                } else {
+                    System.out.println(funcionario);
+                }
+                break;
+            }
+            case 2: // aceita so um pedaco do nome
+                imprimeLista(DAOFuncionario.readFuncionariosPorNome(lerTexto("Nome: ")));
+                break;
+            case 3:
+                imprimeLista(DAOFuncionario.readFuncionariosPorCpf(lerTexto("CPF: ")));
+                break;
+            default:
+                System.out.println("Opção inválida!");
         }
     }
 
