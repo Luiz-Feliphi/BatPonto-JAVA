@@ -65,9 +65,9 @@ public class DAOFuncionario {
     public static List<Funcionario> readFuncionariosPorNome(String nome){
         List<Funcionario> encontrados = new ArrayList<Funcionario>();
         String busca = Arquivos.normaliza(nome);
-        if (busca.isEmpty()) {
+        if (busca.isEmpty())
             return encontrados;
-        }
+
         for (String linha : lerLinhas()) {
             String[] campos = campos(linha);
             if (campos != null && Arquivos.normaliza(campos[2]).contains(busca)) {
