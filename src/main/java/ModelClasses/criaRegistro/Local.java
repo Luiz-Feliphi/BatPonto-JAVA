@@ -44,7 +44,10 @@ public class Local implements Serializable {
     public String toString() {
         // so mostra o nome do gerente para nao entrar em recursao com o Funcionario
         String infoGerente = (gerente == null) ? "-" : gerente.getNome();
-        return "Local [id_unico=" + id_unico + ", setor=" + setor + ", endereco=" + endereco
-                + ", gerente=" + infoGerente + "]";
+        return "====Local=== "+ "\n"+
+                "ID: " + id_unico+ "\n" +
+                "Setor: " + setor + "\n"+
+                "Endereço: " + endereco+ "\n"+
+                "Gerente:" + infoGerente;
     }
 }

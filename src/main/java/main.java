@@ -152,8 +152,14 @@ class Main {
     }
 
     private static void atualizarFuncionario() {
+        Funcionario funcionario = new Funcionario();
+        if (DAOFuncionario.readFuncionarios().isEmpty()){
+            System.out.println("Lista vazia não a nada a atualizar");
+            return;
+        }
         int id = lerInt("ID do funcionário: ");
-        Funcionario funcionario = DAOFuncionario.readFuncionario(id);
+
+        DAOFuncionario.readFuncionario(id);
         if (funcionario == null) {
             System.out.println("Funcionário não encontrado!");
             return;
@@ -276,6 +282,8 @@ class Main {
     }
 
     private static void deletarLocal() {
+        System.out.println("==Locais encontrado==");
+        imprimeLista(DAOLocal.readLocais());
         int id = lerInt("ID do local: ");
         if (DAOLocal.deleteLocal(id)) {
             System.out.println("Local deletado com sucesso!");
@@ -335,27 +343,43 @@ class Main {
     }
 
     private static void baterPonto() {
-        int id = lerInt("ID do funcionário: ");
-        Funcionario funcionario = DAOFuncionario.readFuncionario(id);
-        if (funcionario == null) {
-            System.out.println("Funcionário não encontrado!");
-            return;
-        }
+        int id;
+        do{
+            id = lerInt("ID do funcionário(0 para sair): ");
+            if (id == 0) {
+                break;
+            }
+            Funcionario funcionario = DAOFuncionario.readFuncionario(id);
+            if (funcionario == null) {
+                System.out.println("Funcionário não encontrado!");
+                continue;
+            }
 
-        Historico historico = new Historico();
-        historico.setId_unico(Arquivos.lerId("historico") + 1); // puxa automatico
-        historico.setId_funcionario(funcionario.getId_unico());
-        historico.setId_local(funcionario.getLocal() == null ? 0 : funcionario.getLocal().getId_unico());
-        historico.setData(LocalDate.now().format(formatoData));
-        historico.setHora(LocalTime.now().format(formatoHora));
+            // conta quantas vezes ele ja bateu o ponto hoje: par = ENTRADA, impar = SAIDA
+            String hoje = LocalDate.now().format(formatoData);
+            int batidasHoje = 0;
+            for (Historico h : DAOHistorico.readHistoricosPorFuncionario(id)) {
+                if (h.getData().equals(hoje)) {
+                    batidasHoje++;
+                }
+            }
+            String tipo = (batidasHoje % 2 == 0) ? "ENTRADA" : "SAÍDA";
 
-        if (DAOHistorico.createHistorico(historico)) {
-            Arquivos.incrementaId("historico");
-            System.out.println("Ponto registrado: " + funcionario.getNome()
-                    + " - " + historico.getData() + " " + historico.getHora());
-        } else {
-            System.out.println("Falha ao registrar o ponto!");
-        }
+            Historico historico = new Historico();
+            historico.setId_unico(Arquivos.lerId("historico") + 1); // puxa automatico
+            historico.setId_funcionario(funcionario.getId_unico());
+            historico.setId_local(funcionario.getLocal() == null ? 0 : funcionario.getLocal().getId_unico());
+            historico.setData(hoje);
+            historico.setHora(LocalTime.now().format(formatoHora));
+
+            if (DAOHistorico.createHistorico(historico)) {
+                Arquivos.incrementaId("historico");
+                System.out.println(tipo + " registrada: " + funcionario.getNome()
+                        + " - " + historico.getData() + " " + historico.getHora());
+            } else {
+                System.out.println("Falha ao registrar o ponto!");
+            }
+        }while(id != 0);
     }
 
     private static void historicoDoFuncionario() {
