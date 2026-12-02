@@ -52,9 +52,9 @@ public class DAOFuncionario {
         List<Funcionario> funcionarios = new ArrayList<Funcionario>();
         for (String linha : lerLinhas()) {
             String[] campos = campos(linha);
-            if (campos != null) {
+            if (campos != null)
                 funcionarios.add(formateFromFile(campos, true));
-            }
+
         }
         funcionarios.sort(Comparator.comparingInt(Funcionario::getId_unico));
         return funcionarios;
@@ -70,9 +70,9 @@ public class DAOFuncionario {
 
         for (String linha : lerLinhas()) {
             String[] campos = campos(linha);
-            if (campos != null && Arquivos.normaliza(campos[2]).contains(busca)) {
+            if (campos != null && Arquivos.normaliza(campos[2]).contains(busca))
                 encontrados.add(formateFromFile(campos, true));
-            }
+
         }
         encontrados.sort(Comparator.comparingInt(Funcionario::getId_unico));
         return encontrados;
@@ -82,14 +82,14 @@ public class DAOFuncionario {
     public static List<Funcionario> readFuncionariosPorCpf(String cpf){
         List<Funcionario> encontrados = new ArrayList<Funcionario>();
         String busca = Arquivos.somenteDigitos(cpf);
-        if (busca.isEmpty()) {
+        if (busca.isEmpty())
             return encontrados;
-        }
+
         for (String linha : lerLinhas()) {
             String[] campos = campos(linha);
-            if (campos != null && Arquivos.somenteDigitos(campos[1]).equals(busca)) {
+            if (campos != null && Arquivos.somenteDigitos(campos[1]).equals(busca))
                 encontrados.add(formateFromFile(campos, true));
-            }
+
         }
         encontrados.sort(Comparator.comparingInt(Funcionario::getId_unico));
         return encontrados;
@@ -124,16 +124,16 @@ public class DAOFuncionario {
     // le todas as linhas nao vazias do TXT (lista vazia se o arquivo nao existir)
     private static List<String> lerLinhas(){
         List<String> linhas = new ArrayList<String>();
-        if (!new File(rootPath).isFile()) {
+        if (!new File(rootPath).isFile())
             return linhas;
-        }
+
         try (BufferedReader Ler = new BufferedReader(new FileReader(rootPath))){
             String linha;
-            while ((linha = Ler.readLine()) != null) {
-                if (!linha.trim().isEmpty()) {
+            while ((linha = Ler.readLine()) != null)
+                if (!linha.trim().isEmpty())
                     linhas.add(linha.trim());
-                }
-            }
+
+
         } catch (IOException e) {
             System.out.println("Erro ao ler o arquivo: " + rootPath);
             e.printStackTrace();
@@ -161,9 +161,9 @@ public class DAOFuncionario {
     private static Funcionario buscaPorId(int id_unico, boolean comLocal){
         for (String linha : lerLinhas()) {
             String[] campos = campos(linha);
-            if (campos != null && Integer.parseInt(campos[0]) == id_unico) {
+            if (campos != null && Integer.parseInt(campos[0]) == id_unico)
                 return formateFromFile(campos, comLocal);
-            }
+
         }
         return null;
     }
@@ -181,9 +181,9 @@ public class DAOFuncionario {
     // separa a linha em campos. Linha mal formada vira null (e e ignorada)
     private static String[] campos(String linha) {
         String[] campos = linha.split(";", -1);
-        if (campos.length != 6) {
+        if (campos.length != 6)
             return null;
-        }
+
         try {
             Integer.parseInt(campos[0]);
             Integer.parseInt(campos[5]);
@@ -196,9 +196,9 @@ public class DAOFuncionario {
     private static Funcionario formateFromFile(String[] campos, boolean comLocal) {
         Funcionario f = new Funcionario(campos[1], campos[2], campos[3], campos[4], Integer.parseInt(campos[0]));
         int id_local = Integer.parseInt(campos[5]);
-        if (comLocal && id_local != 0) {
+        if (comLocal && id_local != 0)
             f.setLocal(DAOLocal.readLocal(id_local)); // null se o local foi apagado
-        }
+
         return f;
     }
 }
