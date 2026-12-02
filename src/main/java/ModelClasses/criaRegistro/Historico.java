@@ -55,7 +55,11 @@ public class Historico {
 
     @Override
     public String toString() {
-        return "Historico [id_unico=" + id_unico + ", id_funcionario=" + id_funcionario
-                + ", id_local=" + id_local + ", data=" + data + ", hora=" + hora + "]";
+        return "----Historico--- " + "\n" +
+                "id:" + id_unico + "\n" +
+                "Funcionario:" + id_funcionario + "\n" +
+                "Local:" + id_local + "\n" +
+                "Data:" + data + "\n" +
+                "Hora:" + hora;
     }
 }
