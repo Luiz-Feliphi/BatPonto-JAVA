@@ -61,11 +61,10 @@ public class DAOHistorico {
     // Read: so os batimentos de um funcionario
     public static List<Historico> readHistoricosPorFuncionario(int id_funcionario){
         List<Historico> doFuncionario = new ArrayList<Historico>();
-        for (Historico h : readHistoricos()) {
+        for (Historico h : readHistoricos())
             if (h.getId_funcionario() == id_funcionario)
                 doFuncionario.add(h);
 
-        }
         return doFuncionario;
     }
 
