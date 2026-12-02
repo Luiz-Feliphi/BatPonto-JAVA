@@ -2,6 +2,10 @@ package DAOClasses;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class CheckPath {
     // Aqui ficam todos os caminhos do "banco" em TXT
@@ -10,8 +14,8 @@ public class CheckPath {
     //     locais/         -> 1.dat, 2.dat ...
     //     ids/            -> idfuncionarios.txt, idlocais.txt, idhistorico.txt (ultimo id usado)
     //     dblHistorico.txt -> uma linha por batimento de ponto
-    public static final String root = "src/main/java/TxtDB/";
-    public static final String rootIds = root + "ids/";
+    public static final String root = resolverDiretorioDados().toString() + File.separator;
+    public static final String rootIds = root + "ids" + File.separator;
     public static final String rootFuncionarios = root + "dblFuncionarios.txt";
     public static final String rootLocais = root + "dblLocais.txt";
     private static final String rootHistorico = root + "dblHistorico.txt";
@@ -43,6 +47,42 @@ public class CheckPath {
         Arquivos.criaIdSeNecessario("funcionarios");
         Arquivos.criaIdSeNecessario("locais");
         Arquivos.criaIdSeNecessario("historico");
+        Arquivos.sincronizaId("funcionarios", rootFuncionarios);
+        Arquivos.sincronizaId("locais", rootLocais);
+        Arquivos.sincronizaId("historico", rootHistorico);
+    }
+
+    private static Path resolverDiretorioDados() {
+        Path raizProjeto = null;
+        try {
+            Path localDasClasses = Paths.get(CheckPath.class.getProtectionDomain()
+                    .getCodeSource().getLocation().toURI());
+            raizProjeto = encontrarRaizProjeto(localDasClasses);
+        } catch (URISyntaxException e) {
+            System.err.println("Nao foi possivel localizar a pasta das classes: " + e.getMessage());
+        }
+
+        if (raizProjeto == null) {
+            raizProjeto = encontrarRaizProjeto(Paths.get(System.getProperty("user.dir")));
+        }
+        if (raizProjeto == null) {
+            raizProjeto = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        }
+        return raizProjeto.resolve("src").resolve("main").resolve("java").resolve("TxtDB");
+    }
+
+    private static Path encontrarRaizProjeto(Path inicio) {
+        Path caminho = inicio.toAbsolutePath().normalize();
+        if (!Files.isDirectory(caminho)) {
+            caminho = caminho.getParent();
+        }
+        while (caminho != null) {
+            if (Files.isDirectory(caminho.resolve("src").resolve("main").resolve("java"))) {
+                return caminho;
+            }
+            caminho = caminho.getParent();
+        }
+        return null;
     }
 
     // apaga TUDO que esta em TxtDB e recria do zero com os ids zerados
