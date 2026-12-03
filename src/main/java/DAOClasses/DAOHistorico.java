@@ -59,7 +59,7 @@ public class DAOHistorico {
     }
 
     // Read: so os batimentos de um funcionario
-    public static List<Historico> readHistoricosPorFuncionario(int id_funcionario){
+    public static List<Historico> readHistoricosDoFuncionario(int id_funcionario){
         List<Historico> doFuncionario = new ArrayList<Historico>();
         for (Historico h : readHistoricos())
             if (h.getId_funcionario() == id_funcionario)
@@ -68,17 +68,29 @@ public class DAOHistorico {
         return doFuncionario;
     }
 
-    public static List<Historico> readHistoricoPorFuncionarioPorNome(String nome){
-        List<Historico> encontrados = new ArrayList<>();
+    public static List<Historico> readHistoricoDoFuncionarioPorNome(String nome){
+        List<Historico> doFuncionario = new ArrayList<>();
         List<Funcionario> funcionarios = DAOFuncionario.readFuncionariosPorNome(nome);
         for (Historico historico : readHistoricos())
             for (Funcionario funcionario : funcionarios)
                 if (funcionario.getId_unico() == historico.getId_funcionario()) {
-                    encontrados.add(historico);
+                    doFuncionario.add(historico);
                     break;
                 }
 
-        return encontrados;
+        return doFuncionario;
+    }
+    public static List<Historico> readHistoricoDoFuncionarioPorCpf(String CPF) {
+        List<Funcionario> funcionarios = DAOFuncionario.readFuncionariosPorCpf(CPF);
+        List<Historico> doFuncionario = new ArrayList<>();
+        for (Historico historico : readHistoricos())
+            for (Funcionario funcionario : funcionarios)
+                if (funcionario.getId_unico()==historico.getId_funcionario()){
+                    doFuncionario.add(historico);
+                    break;
+                }
+
+        return doFuncionario;
     }
 
 
@@ -87,17 +99,18 @@ public class DAOHistorico {
                 h.getId_funcionario()+";"+
                 h.getId_local()+";"+
                 h.getData()+";"+
-                h.getHora();
+                h.getHora()+";"+
+                h.getEeS();
     }
 
     // transforma uma linha do TXT em Historico. Linha vazia ou mal formada vira null (e e ignorada)
     private static Historico formateFromFile(String linha) {
         String[] campos = linha.trim().split(";");
-        if (campos.length != 5)
+        if (campos.length != 6)
             return null;
 
         try {
-            return new Historico(Integer.parseInt(campos[0]), Integer.parseInt(campos[1]), Integer.parseInt(campos[2]), campos[3], campos[4]);
+            return new Historico(Integer.parseInt(campos[0]), Integer.parseInt(campos[1]), Integer.parseInt(campos[2]), campos[3], campos[4], Integer.parseInt(campos[5]));
         } catch (NumberFormatException e) {
             return null;
         }

@@ -15,7 +15,7 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Scanner;
 
-class Main {
+public class main {
     //registro do funcionario
     //registra o local que ele pertence puxando o ID unico do funcionario
 
@@ -110,13 +110,12 @@ class Main {
     }
 
     private static void cadastrarFuncionario() {
-        Funcionario funcionario = new Funcionario();
-        funcionario.setId_unico(Arquivos.lerId("funcionarios") + 1); // puxa automatico
-        // se vazio a lista de funcionario ele pede para registrar um local antes de registrar o funcionario
-        if (DAOFuncionario.readFuncionarios().isEmpty()) {
-            System.out.println("Nenhum local cadastrado. Cadastre um local antes de cadastrar um funcionário.");
+        if (DAOLocal.readLocais().isEmpty()) {
+            System.out.println("Cadastre pelo menos um local antes de cadastrar funcionários.");
             return;
         }
+        Funcionario funcionario = new Funcionario();
+        funcionario.setId_unico(Arquivos.lerId("funcionarios") + 1); // puxa automatico
         preencheFuncionario(funcionario);
         if (DAOFuncionario.createFuncionario(funcionario)) {
             Arquivos.incrementaId("funcionarios");
@@ -265,6 +264,8 @@ class Main {
     }
 
     private static void atualizarLocal() {
+        System.out.println("---Locais Disponíveis---");
+        imprimeLista(DAOLocal.readLocais());
         int id = lerInt("ID do local: ");
         Local local = DAOLocal.readLocal(id);
         if (local == null) {
@@ -342,8 +343,27 @@ class Main {
         } while (opcao != 4);
     }
 
+    private static int statusTratado(int IDFuncionario) {
+        int batidasHoje = 0;
+        String agora = LocalTime.now().format(formatoHora);
+
+
+        for (Historico historico : DAOHistorico.readHistoricosDoFuncionario(IDFuncionario)) {
+            if (agora.equals(historico.getHora())) {
+                batidasHoje++;
+            }
+        }
+        int result = batidasHoje % 2;
+        // batidas par e ímpar
+        if (result == 0)
+            return 1; //se par então
+        else
+            return 0;//se ìmpar então saiu
+    }
+
     private static void baterPonto() {
         int id;
+        String StatusEeS = "";
         do{
             id = lerInt("ID do funcionário(0 para sair): ");
             if (id == 0) {
@@ -352,39 +372,62 @@ class Main {
             Funcionario funcionario = DAOFuncionario.readFuncionario(id);
             if (funcionario == null) {
                 System.out.println("Funcionário não encontrado!");
-                continue;
+                return;
             }
 
-            // conta quantas vezes ele ja bateu o ponto hoje: par = ENTRADA, impar = SAIDA
-            String hoje = LocalDate.now().format(formatoData);
-            int batidasHoje = 0;
-            for (Historico h : DAOHistorico.readHistoricosPorFuncionario(id)) {
-                if (h.getData().equals(hoje)) {
-                    batidasHoje++;
-                }
-            }
-            String tipo = (batidasHoje % 2 == 0) ? "ENTRADA" : "SAÍDA";
-
+            int entrada = statusTratado(id);
             Historico historico = new Historico();
+
             historico.setId_unico(Arquivos.lerId("historico") + 1); // puxa automatico
             historico.setId_funcionario(funcionario.getId_unico());
             historico.setId_local(funcionario.getLocal() == null ? 0 : funcionario.getLocal().getId_unico());
-            historico.setData(hoje);
+            historico.setData(LocalDate.now().format(formatoData));
             historico.setHora(LocalTime.now().format(formatoHora));
+            historico.setEeS(entrada);
 
             if (DAOHistorico.createHistorico(historico)) {
                 Arquivos.incrementaId("historico");
-                System.out.println(tipo + " registrada: " + funcionario.getNome()
-                        + " - " + historico.getData() + " " + historico.getHora());
+                if(entrada == 1)
+                    StatusEeS = "Entrada";
+                else if (entrada == 0)
+                    StatusEeS = "Saida";
+                else
+                    StatusEeS = "Não Indentificado";
+                System.out.println("Ponto registrado: " + funcionario.getNome() + " - " + historico.getData() + " " + historico.getHora() + " | " + StatusEeS);
             } else {
                 System.out.println("Falha ao registrar o ponto!");
             }
-        }while(id != 0);
+        }while(true);
     }
 
     private static void historicoDoFuncionario() {
-        int id = lerInt("ID do funcionário: ");
-        imprimeHistorico(DAOHistorico.readHistoricosPorFuncionario(id));
+//        int id = lerInt("ID do funcionário: ");
+//        imprimeHistorico(DAOHistorico.readHistoricosPorFuncionario(id));
+        System.out.println("Buscar por:\n1 - ID\n2 - Nome\n3 - CPF");
+        int tipo = lerInt("Opção: ");
+        switch (tipo) {
+            case 1: {
+                int id = lerInt("ID do funcionário: ");
+                Funcionario funcionario = DAOFuncionario.readFuncionario(id);
+                imprimeHistorico(DAOHistorico.readHistoricosDoFuncionario(id));
+                if (funcionario == null) {
+                    System.out.println("Funcionário não encontrado!");
+                } else {
+                    System.out.println(funcionario);
+                }
+                break;
+            }
+            case 2: // aceita so um pedaco do nome
+                imprimeHistorico(DAOHistorico.readHistoricoDoFuncionarioPorNome(lerTexto("Nome: ")));
+                break;
+            case 3:
+                imprimeHistorico(DAOHistorico.readHistoricoDoFuncionarioPorCpf(lerTexto("CPF: ")));
+                break;
+            case 0:
+                break;
+            default:
+                System.out.println("Opção inválida!");
+        }
     }
 
     // o TXT guarda so ids; aqui buscamos o nome e o setor para mostrar de forma legivel
@@ -396,14 +439,19 @@ class Main {
         for (Historico h : lista) {
             Funcionario funcionario = DAOFuncionario.readFuncionario(h.getId_funcionario());
             String nome = (funcionario == null) ? "(funcionário removido)" : funcionario.getNome();
-
+            String StatusEeS = "";
             String setor = "-";
             if (h.getId_local() != 0) {
                 Local local = DAOLocal.readLocal(h.getId_local());
                 setor = (local == null) ? "(local removido)" : local.getSetor();
             }
-            System.out.println("#" + h.getId_unico() + " | " + nome + " (id " + h.getId_funcionario() + ")"
-                    + " | Local: " + setor + " | " + h.getData() + " " + h.getHora());
+            if (h.getEeS() == 1)
+                StatusEeS = "Entrada";
+            else if (h.getEeS() == 0)
+                StatusEeS = "Saida";
+            else StatusEeS = "Não Indentificado";
+
+            System.out.println("#" + h.getId_unico() + " | " + nome + " (id " + h.getId_funcionario() + ")" + " | Local: " + setor + " | " + h.getData() + " " + h.getHora() +" | "+ StatusEeS);
         }
     }
 
