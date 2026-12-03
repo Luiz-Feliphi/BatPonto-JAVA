@@ -1,7 +1,9 @@
 package DAOClasses;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -42,12 +44,41 @@ public class Arquivos {
     // retorna o ultimo id usado (0 se ainda nao tem registros) ou -1 em caso de falha
     public static int lerId(String nome) {
         try (Scanner sc = new Scanner(new File(arquivoId(nome)))) {
-            return sc.nextInt();
+            if (sc.hasNextInt()) {
+                return sc.nextInt();
+            }
+            System.out.println("Arquivo de id invalido: " + arquivoId(nome));
         } catch (FileNotFoundException e) {
             System.out.println("Arquivo de id nao encontrado: " + arquivoId(nome));
             e.printStackTrace();
         }
         return -1;
+    }
+
+    // Recupera contadores ausentes ou desatualizados a partir dos registros persistidos.
+    static void sincronizaId(String nome, String arquivoDados) {
+        int maiorId = 0;
+        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivoDados))) {
+            String linha;
+            while ((linha = leitor.readLine()) != null) {
+                String[] campos = linha.split(";", 2);
+                if (campos.length > 0) {
+                    try {
+                        maiorId = Math.max(maiorId, Integer.parseInt(campos[0].trim()));
+                    } catch (NumberFormatException ignored) {
+                        // Linhas malformadas sao ignoradas pelos DAOs.
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao recuperar o id de " + nome + " do arquivo: " + arquivoDados);
+            e.printStackTrace();
+            return;
+        }
+
+        if (lerId(nome) < maiorId) {
+            gravarId(nome, maiorId);
+        }
     }
 
     // ---------------------------------------------------- textos / buscas

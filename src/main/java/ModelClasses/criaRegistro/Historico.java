@@ -8,14 +8,21 @@ public class Historico {
     private int id_local; // 0 quando o funcionario nao tinha local cadastrado
     private String data;  // dd/MM/yyyy
     private String hora;  // HH:mm
+    private int EeS;  // true caso ele entre false caso ele saia
     //pojo
     public Historico(){}//Constructor
-    public Historico(int id_unico, int id_funcionario, int id_local, String data, String hora){
+    public Historico(int id_unico, int id_funcionario, int id_local, String data, String hora, int status){
         this.id_unico = id_unico;
         this.id_funcionario = id_funcionario;
         this.id_local = id_local;
         this.data = data;
         this.hora = hora;
+        this.EeS = status;
+    }
+
+    public int getEeS(){ return EeS;}
+    public void setEeS(int status){
+        this.EeS = status;
     }
 
     public int getId_unico() {
@@ -55,7 +62,11 @@ public class Historico {
 
     @Override
     public String toString() {
-        return "Historico [id_unico=" + id_unico + ", id_funcionario=" + id_funcionario
-                + ", id_local=" + id_local + ", data=" + data + ", hora=" + hora + "]";
+        return "----Historico--- " + "\n" +
+                "id:" + id_unico + "\n" +
+                "Funcionario:" + id_funcionario + "\n" +
+                "Local:" + id_local + "\n" +
+                "Data:" + data + "\n" +
+                "Hora:" + hora;
     }
 }
